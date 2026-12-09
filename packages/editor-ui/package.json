@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@types/bootstrap": "^5.2.11",
-    "@videojs/html": "^10.7.0",
+    "@videojs/html": "^10.8.0",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2"
   }

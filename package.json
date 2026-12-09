@@ -1,0 +1,33 @@
+{
+  "name": "docker-funscript-editor",
+  "version": "1.16.0",
+  "private": true,
+  "description": "Self-hosted, web-based multi-track funscript editor with Intiface live testing.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build:css && npm run build:client && npm run build:server",
+    "build:css": "sass apps/web/scss/app.scss:dist/public/css/app.css --style=compressed --no-source-map --load-path=node_modules --quiet-deps --silence-deprecation=import,global-builtin,color-functions,if-function",
+    "build:client": "node scripts/build.mjs client",
+    "build:server": "node scripts/build.mjs server",
+    "dev": "node scripts/dev.mjs",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test \"test/**/*.test.ts\"",
+    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include='packages/**' \"test/**/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "sass": "^1.108.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

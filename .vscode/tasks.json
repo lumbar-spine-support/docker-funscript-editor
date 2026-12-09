@@ -1,0 +1,81 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "watch: client",
+      "detail": "esbuild watch for apps/web → dist/public/js (with source maps)",
+      "type": "shell",
+      "command": "node scripts/build.mjs client --watch",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "esbuild",
+        "fileLocation": "relative",
+        "pattern": [
+          { "regexp": "^\\s*✘ \\[ERROR\\] (.*)$", "message": 1 },
+          { "regexp": "^\\s*$" },
+          { "regexp": "^\\s+(.+):(\\d+):(\\d+):$", "file": 1, "line": 2, "column": 3 }
+        ],
+        "background": {
+          "activesBegin": true,
+          "beginsPattern": "^\\[watch\\] build started",
+          "endsPattern": "^\\[watch\\] build finished"
+        }
+      },
+      "presentation": { "group": "dev", "reveal": "silent" }
+    },
+    {
+      "label": "watch: css",
+      "detail": "sass watch for apps/web/scss → dist/public/css",
+      "type": "shell",
+      "command": "npx sass --watch apps/web/scss/app.scss:dist/public/css/app.css --load-path=node_modules --quiet-deps --silence-deprecation=import,global-builtin,color-functions,if-function",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "sass",
+        "pattern": { "regexp": "^Error: (.*)$", "message": 1 },
+        "background": {
+          "activesBegin": true,
+          "beginsPattern": "^\\[[^\\]]+\\] (Compiled|Error)",
+          "endsPattern": "Sass is watching for changes|^\\[[^\\]]+\\] Compiled"
+        }
+      },
+      "presentation": { "group": "dev", "reveal": "silent" }
+    },
+    {
+      "label": "watch: web",
+      "detail": "Client JS + CSS watchers",
+      "dependsOn": ["watch: client", "watch: css"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "build: web",
+      "detail": "One-shot client JS (unminified, source maps) + CSS build (used as preLaunchTask)",
+      "type": "shell",
+      "command": "npm run build:css && node scripts/build.mjs client --dev",
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent" }
+    },
+    {
+      "label": "dev",
+      "detail": "npm run dev (all watchers + tsx watch server, no debugger)",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "typecheck",
+      "type": "npm",
+      "script": "typecheck",
+      "problemMatcher": "$tsc",
+      "group": "build"
+    },
+    {
+      "label": "test",
+      "type": "npm",
+      "script": "test",
+      "problemMatcher": [],
+      "group": { "kind": "test", "isDefault": true }
+    }
+  ]
+}

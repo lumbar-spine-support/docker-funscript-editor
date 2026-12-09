@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Funscript Editor</title>
+  <script>
+    // Apply the saved theme before first paint; the app re-applies it via applyTheme().
+    // Theme id → colour mode, kept in sync with THEMES in packages/editor-ui/src/theme.ts.
+    try {
+      var modes = { oled: 'dark', light: 'light' };
+      var theme = JSON.parse(localStorage.getItem('fse-settings') || '{}').theme;
+      if (Object.prototype.hasOwnProperty.call(modes, theme)) {
+        document.documentElement.dataset.fseTheme = theme;
+        document.documentElement.dataset.bsTheme = modes[theme];
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', modes[theme]);
+      }
+    } catch (e) { /* defaults */ }
+  </script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/dockview.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="fse-app">
+    <div id="actionbar"></div>
+    <div id="dock" class="fse-dock"></div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Full stack (server + Chrome)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/server/src/main.ts",
+      "runtimeArgs": [
+        "--import",
+        "tsx"
+      ],
+      "env": {
+        "MEDIA_ROOT": "${workspaceFolder}/sample-media",
+        "CACHE_DIR": "${workspaceFolder}/.cache",
+        "PUBLIC_DIR": "${workspaceFolder}/dist/public",
+        "PORT": "8080"
+      },
+      "preLaunchTask": "build: web",
+      "skipFiles": [
+        "<node_internals>/**",
+        "**/node_modules/tsx/**"
+      ],
+      "outputCapture": "std",
+      "serverReadyAction": {
+        "pattern": "Server listening at https?://127\\.0\\.0\\.1:(\\d+)",
+        "action": "startDebugging",
+        "name": "Browser (Chrome)",
+        "killOnServerStop": true
+      }
+    },
+    {
+      "name": "Server (tsx)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/packages/server/src/main.ts",
+      "runtimeArgs": [
+        "--import",
+        "tsx"
+      ],
+      "env": {
+        "MEDIA_ROOT": "${workspaceFolder}/sample-media",
+        "CACHE_DIR": "${workspaceFolder}/.cache",
+        "PUBLIC_DIR": "${workspaceFolder}/dist/public",
+        "PORT": "8080"
+      },
+      "preLaunchTask": "build: web",
+      "skipFiles": [
+        "<node_internals>/**",
+        "**/node_modules/tsx/**"
+      ],
+      "outputCapture": "std"
+    },
+    {
+      "name": "Browser (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:8080",
+      "webRoot": "${workspaceFolder}/dist/public",
+      "sourceMaps": true,
+      "sourceMapPathOverrides": {
+        "http://localhost:8080/*": "${workspaceFolder}/*"
+      },
+      "userDataDir": "${workspaceFolder}/.cache/chrome-debug-profile",
+      "skipFiles": [
+        "**/node_modules/**"
+      ]
+    },
+    {
+      "name": "Tests (all)",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": [
+        "--import",
+        "tsx",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": [
+        "<node_internals>/**",
+        "**/node_modules/tsx/**"
+      ]
+    },
+    {
+      "name": "Tests (current file)",
+      "type": "node",
+      "request": "launch",
+      "runtimeArgs": [
+        "--import",
+        "tsx",
+        "--test",
+        "${file}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": [
+        "<node_internals>/**",
+        "**/node_modules/tsx/**"
+      ]
+    },
+    {
+      "name": "Attach to Docker container (:9229)",
+      "type": "node",
+      "request": "attach",
+      "address": "localhost",
+      "port": 9229,
+      "localRoot": "${workspaceFolder}",
+      "remoteRoot": "/app",
+      "sourceMaps": true,
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
+    }
+  ]
+}

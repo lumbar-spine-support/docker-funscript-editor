@@ -1,0 +1,4 @@
+// Entry for hosts that already ship Bootstrap: theme tokens + editor widget styles.
+// (Without _bridge, Bootstrap's own components keep the host's colours.)
+@import 'theme';
+@import 'editor';

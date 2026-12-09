@@ -1,0 +1,60 @@
+// ============================================================================
+// Bootstrap customization – OLED optimized theme
+// Adapted from HAPPY (jellyfin-haptic-player) public/css/scss/_bootstrap-theme.scss
+// (GPL-3.0-or-later). Pure black background, white primary accent.
+// ============================================================================
+
+@import "bootstrap/scss/functions";
+
+$primary: #fff;
+$secondary: #343a40;
+$info: #09a1cb;
+$dark: #000;
+$body-bg: #000;
+$body-color: #fff;
+$enable-smooth-scroll: false;
+// white accent → the check mark / switch knob must be black to stay visible
+$form-check-input-checked-color: #000;
+$form-switch-checked-color: #000;
+$component-active-color: #000;
+$font-size-base: 0.875rem;
+
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+
+// dark mode values (data-bs-theme="dark") follow the OLED palette as well
+$body-bg-dark: #000;
+$body-color-dark: #fff;
+$body-tertiary-bg-dark: #0b0b0b;
+$body-secondary-bg-dark: #141414;
+$border-color-dark: #2a2a2a;
+
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/images";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/tables";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/dropdown";
+@import "bootstrap/scss/button-group";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/close";
+@import "bootstrap/scss/spinners";
+@import "bootstrap/scss/placeholders";
+@import "bootstrap/scss/modal";
+@import "bootstrap/scss/offcanvas";
+@import "bootstrap/scss/tooltip";
+
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";

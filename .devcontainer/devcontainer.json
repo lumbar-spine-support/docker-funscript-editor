@@ -1,0 +1,44 @@
+{
+  "name": "funscript-editor",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    // Uses the host's Docker daemon via its socket (for `docker build` / the CI smoke test).
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+  "remoteUser": "node",
+  // Host SSH keys (read-only, for git push) and Claude Code config/sessions.
+  // Both host folders must exist, or the container fails to start.
+  "mounts": [
+    "type=bind,source=${localEnv:HOME}/.ssh,target=/home/node/.ssh,readonly",
+    "type=bind,source=${localEnv:HOME}/.claude,target=/home/node/.claude"
+  ],
+  // SELinux hosts (Fedora): read the bind mounts without relabelling ~/.ssh.
+  "runArgs": [
+    "--security-opt",
+    "label=disable"
+  ],
+  "containerEnv": {
+    // Host path of the workspace, for `docker run -v "$LOCAL_WORKSPACE_FOLDER/sample-media:/media"`
+    // (bind mounts are resolved by the host daemon, not inside this container).
+    "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+  },
+  "forwardPorts": [
+    8080
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "funscript-editor",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "editorconfig.editorconfig"
+      ]
+    }
+  }
+}

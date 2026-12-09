@@ -1,0 +1,831 @@
+// ============================================================================
+// Funscript editor widgets (embeddable: everything is prefixed `fse-`)
+// ============================================================================
+
+$fse-label-width: 170px;
+// colours are theme tokens (_theme.scss)
+$fse-border: var(--fse-border);
+$fse-border-strong: var(--fse-border-strong);
+$fse-muted: var(--fse-muted);
+$fse-accent: var(--fse-highlight);
+
+.fse-media-holder {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// ---------------------------------------------------------------- action bar
+.fse-actionbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid $fse-border;
+  background: var(--fse-bg);
+  user-select: none;
+
+  .fse-tb-group {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .fse-tb-group-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: $fse-muted;
+  }
+
+  .fse-tb-btn {
+    --bs-btn-color: var(--fse-text-soft);
+    --bs-btn-border-color: #{$fse-border-strong};
+    --bs-btn-hover-bg: var(--fse-hover);
+    --bs-btn-hover-color: var(--fse-text);
+    --bs-btn-hover-border-color: var(--fse-border-hover);
+    --bs-btn-active-bg: var(--fse-accent);
+    --bs-btn-active-color: var(--fse-accent-on);
+    --bs-btn-active-border-color: var(--fse-accent);
+    --bs-btn-disabled-color: var(--fse-faint);
+    --bs-btn-disabled-border-color: #{$fse-border};
+    min-width: 2rem;
+    position: relative;
+  }
+
+  .fse-tb-btn.fse-dirty::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $fse-accent;
+  }
+
+  .fse-tb-select {
+    width: auto;
+    min-width: 4.5rem;
+    background-color: var(--fse-bg);
+    border-color: $fse-border-strong;
+    border-radius: 0;
+  }
+
+  .fse-tb-addon {
+    background: var(--fse-raised-2);
+    border-color: $fse-border-strong;
+    color: $fse-muted;
+    padding: 0 0.4rem;
+    border-radius: 0;
+    font-size: 0.75rem;
+  }
+
+  .fse-tb-transport {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .fse-tb-spacer {
+    flex: 1;
+  }
+
+  .fse-tb-rate { min-width: 4rem; }
+}
+
+.fse-rate-flash {
+  white-space: nowrap;
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%) scale(0.9);
+  z-index: 3000;
+  padding: 0.4rem 1.2rem;
+  border-radius: 0.5rem;
+  background: var(--fse-overlay);
+  border: 1px solid var(--fse-border-hover);
+  color: var(--fse-text);
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+
+  &.fse-show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    transition-duration: 0.05s;
+  }
+}
+
+.fse-filebrowser .fse-fb-tree.active {
+  --bs-btn-active-bg: var(--fse-accent);
+  --bs-btn-active-color: var(--fse-accent-on);
+  --bs-btn-active-border-color: var(--fse-accent);
+}
+
+// ---------------------------------------------------------------- timeline
+.fse-timeline {
+  --fse-label-width: #{$fse-label-width};
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--fse-bg);
+  outline: none;
+  user-select: none;
+}
+
+.fse-row {
+  display: flex;
+  flex: 0 0 auto;
+  border-bottom: 1px solid $fse-border;
+  min-height: 0;
+
+  &.fse-row-ruler { height: 24px; }
+  &.fse-row-waveform { height: 84px; position: relative; }
+  &.fse-row-trickplay { height: 64px; }
+  &.fse-row-chapters { height: 28px; }
+  &.fse-row-track {
+    flex: 1 1 0;
+    min-height: 90px;
+
+    &.fse-folded {
+      flex: 0 0 30px;
+      min-height: 30px;
+
+      .fse-row-label { padding-top: 0.15rem; padding-bottom: 0.15rem; }
+      .fse-track-meta { display: none !important; }
+      // name shown as plain text: no field outline, not editable, clicks select the track
+      .fse-track-name {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        pointer-events: none;
+        padding-left: 0;
+      }
+      .fse-row-canvas-wrap { visibility: hidden; }
+    }
+  }
+
+  &.fse-active .fse-row-label {
+    box-shadow: inset 3px 0 0 var(--fse-accent);
+    background: var(--fse-row-active);
+  }
+
+  &.fse-selected .fse-row-label {
+    background: var(--fse-row-selected);
+  }
+}
+
+.fse-row-label {
+  flex: 0 0 var(--fse-label-width);
+  width: var(--fse-label-width);
+  border-right: 1px solid $fse-border;
+  padding: 0.3rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: $fse-muted;
+}
+
+.fse-row-title {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.fse-row-ruler .fse-row-label {
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.fse-time-readout {
+  font-family: var(--bs-font-monospace);
+  color: var(--fse-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.fse-row-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fse-row-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.fse-row-track .fse-row-canvas {
+  cursor: crosshair;
+}
+
+// Waveform channel legend (label cell): toggles for the mix / left / right lanes.
+.fse-wave-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+
+  &[hidden] { display: none; }
+}
+
+.fse-wave-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.35rem;
+  border: 1px solid $fse-border;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: $fse-muted;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  opacity: 0.5;
+
+  &:hover { border-color: var(--fse-border-hover); }
+  &[aria-pressed='true'] { opacity: 1; color: var(--fse-text-soft); }
+
+  .fse-wave-swatch {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--fse-canvas-waveform-played);
+  }
+
+  &[data-channel='left'] .fse-wave-swatch { background: var(--fse-canvas-waveform-left-played); }
+  &[data-channel='right'] .fse-wave-swatch { background: var(--fse-canvas-waveform-right-played); }
+}
+
+// Waveform loading placeholder: Bootstrap `.placeholder` bands over the canvas that
+// swell from the zero line (row middle) outward to both sides, staggered.
+.fse-waveform-loading {
+  position: absolute;
+  inset: 4px 0;
+  pointer-events: none;
+  color: var(--fse-canvas-waveform);
+
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    opacity: 0;
+    // soft vertical edges, solid at the zero line
+    mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+    transform: scaleY(0);
+    animation: fse-waveform-pulse 1.8s ease-out infinite;
+
+    &:nth-child(2) { animation-delay: 0.9s; }
+  }
+}
+
+@keyframes fse-waveform-pulse {
+  0% { transform: scaleY(0); opacity: 0.6; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fse-waveform-loading .placeholder {
+    animation: none;
+    transform: scaleY(0.5);
+    opacity: 0.35;
+    &:nth-child(2) { display: none; }
+  }
+}
+
+.fse-tracks {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.fse-tracks-empty {
+  margin: auto;
+  color: $fse-muted;
+  font-size: 0.85rem;
+  padding: 2rem;
+}
+
+.fse-fold-btn {
+  padding: 0 0.1rem;
+  line-height: 1;
+  color: $fse-muted;
+  flex: 0 0 auto;
+
+  &:hover { color: var(--fse-text); }
+}
+
+.fse-label-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--fse-label-width) - 3px);
+  width: 6px;
+  cursor: col-resize;
+  z-index: 3;
+
+  &:hover,
+  &.fse-dragging { background: var(--fse-resizer); }
+}
+
+.fse-row-resizer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 7px;
+  cursor: row-resize;
+  z-index: 3;
+
+  &:hover,
+  &.fse-dragging { background: var(--fse-resizer); }
+}
+
+.fse-track-name {
+  min-width: 0;
+
+  background: var(--fse-bg);
+  border-color: $fse-border-strong;
+  color: var(--fse-text);
+  font-weight: 600;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.8rem;
+  border-radius: 0.2rem;
+
+  &::placeholder { color: var(--fse-muted); font-weight: 400; }
+}
+
+.fse-track-info {
+  font-size: 0.7rem;
+  color: $fse-muted;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fse-track-devices {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.fse-device-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 0.2rem;
+  background: var(--fse-chip-bg);
+  color: var(--fse-chip-text);
+  font-size: 0.7rem;
+}
+
+.fse-chapter-input {
+  position: absolute;
+  top: 2px;
+  height: calc(100% - 4px);
+  z-index: 2;
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+  background: var(--fse-bg);
+  color: var(--fse-text);
+}
+
+.fse-hscroll {
+  display: flex;
+  flex: 0 0 12px;
+  border-top: 1px solid $fse-border;
+
+  .fse-row-label {
+    padding: 0;
+    border-right: 1px solid $fse-border;
+  }
+}
+
+.fse-hscroll-track {
+  position: relative;
+  flex: 1;
+  background: var(--fse-surface);
+  cursor: pointer;
+}
+
+.fse-hscroll-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-width: 12px;
+  border-radius: 4px;
+  background: var(--fse-scroll-thumb);
+  cursor: grab;
+
+  &:hover { background: var(--fse-scroll-thumb-hover); }
+}
+
+// ---------------------------------------------------------------- context menu / dialogs / toasts
+.fse-context-menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 15rem;
+  font-size: 0.8rem;
+  --bs-dropdown-bg: var(--fse-raised);
+  --bs-dropdown-color: var(--fse-text-soft);
+  --bs-dropdown-link-color: var(--fse-text-soft);
+  --bs-dropdown-link-hover-color: var(--fse-text);
+  --bs-dropdown-link-hover-bg: var(--fse-hover);
+  --bs-dropdown-link-disabled-color: var(--fse-faint);
+  --bs-dropdown-divider-bg: var(--fse-border-strong);
+  --bs-dropdown-header-color: var(--fse-muted);
+  background: var(--fse-raised);
+  border: 1px solid $fse-border-strong;
+
+  .dropdown-item { padding: 0.3rem 0.8rem; }
+  .fse-menu-icon-spacer { display: inline-block; width: 1em; }
+}
+
+.fse-kbd-hint {
+  font-size: 0.65rem;
+  background: transparent;
+  color: $fse-muted;
+  padding: 0;
+}
+
+.fse-toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.fse-toast {
+  background: var(--fse-raised);
+  color: var(--fse-text-soft);
+  border-left: 3px solid;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 18px var(--fse-shadow);
+  transition: opacity 0.3s, transform 0.3s;
+
+  &.fse-toast-out {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.fse-shortcuts kbd {
+  background: var(--fse-kbd-bg);
+  border: 1px solid var(--fse-border-strong);
+  color: var(--fse-text-soft);
+  font-size: 0.75rem;
+}
+
+// ---------------------------------------------------------------- file browser
+.fse-filebrowser {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-size: 0.85rem;
+}
+
+.fse-fb-toolbar {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  border-bottom: 1px solid $fse-border;
+
+  .form-control { background: var(--fse-bg); }
+}
+
+.fse-fb-crumbs {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: $fse-muted;
+  white-space: nowrap;
+  overflow-x: auto;
+
+  .btn-link { color: var(--fse-text-soft); text-decoration: none; font-size: 0.75rem; }
+}
+
+.fse-fb-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.25rem 0;
+
+  &.fse-loading { opacity: 0.5; }
+}
+
+.fse-fb-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.25rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--fse-text-soft);
+  text-align: left;
+  min-width: 0;
+
+  &:hover { background: var(--fse-hover); }
+}
+
+.fse-fb-meta {
+  font-size: 0.7rem;
+  color: $fse-muted;
+  white-space: nowrap;
+}
+
+.fse-fb-details {
+  align-items: stretch;
+  gap: 0.6rem;
+  padding: 0.35rem 0.6rem;
+}
+
+.fse-fb-cover {
+  flex: 0 0 auto;
+  width: 3.4rem;
+  height: 3.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--fse-raised-2);
+  color: $fse-muted;
+  font-size: 1.3rem;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.fse-fb-rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.fse-fb-title { font-weight: 500; }
+
+.fse-fb-artist,
+.fse-fb-kind {
+  font-size: 0.75rem;
+  color: $fse-muted;
+  min-height: 1.2em;
+}
+
+.fse-fb-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fse-fb-media {
+  border-left: 2px solid transparent;
+
+  &.fse-current {
+    border-left-color: var(--fse-accent);
+    background: var(--fse-raised);
+  }
+}
+
+// ---------------------------------------------------------------- metadata
+.fse-metadata {
+  padding: 0.6rem;
+  height: 100%;
+  overflow-y: auto;
+  font-size: 0.85rem;
+
+  .form-control {
+    background: var(--fse-bg);
+    border-color: $fse-border-strong;
+  }
+}
+
+// ---------------------------------------------------------------- video
+.fse-video-panel {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fse-video-bg);
+
+  // square corners (Video.js skins read this custom property through the shadow DOM)
+  --media-border-radius: 0;
+
+  .fse-video-player,
+  .fse-video-skin {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  // VR180: the video stays in place (it is the clock and the skin's media) but invisible;
+  // the WebGL view on top of it shows the reprojected left eye.
+  video.fse-vr-source { opacity: 0; }
+
+  .fse-vr-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+
+    &.fse-vr-grabbing { cursor: grabbing; }
+  }
+}
+
+.fse-video-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--fse-faint);
+
+  .bi { font-size: 2rem; }
+}
+
+// ---------------------------------------------------------------- patterns
+.fse-patterns {
+  height: 100%;
+  overflow-y: auto;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  .form-control,
+  .form-select {
+    background-color: var(--fse-bg);
+    border-color: $fse-border-strong;
+  }
+}
+
+.fse-pattern-section-label,
+.fse-pattern-row-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $fse-muted;
+}
+
+.fse-pattern-types {
+  width: 100%;
+
+  .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.65rem;
+  }
+
+  .btn.active {
+    --bs-btn-active-bg: var(--fse-accent);
+    --bs-btn-active-color: var(--fse-accent-on);
+    --bs-btn-active-border-color: var(--fse-accent);
+  }
+}
+
+.fse-pattern-icon { width: 20px; height: 20px; }
+
+.fse-pattern-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+
+.fse-pattern-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 4.5rem;
+  align-items: center;
+  gap: 0.4rem;
+
+  .form-select,
+  .form-control:not(.fse-pattern-num) { grid-column: 2 / 4; }
+}
+
+.fse-pattern-num { padding: 0.1rem 0.3rem; }
+
+.fse-pattern-canvas-wrap {
+  position: relative;
+  height: 180px;
+  border: 1px solid $fse-border-strong;
+  outline: none;
+
+  &:focus-visible { border-color: var(--fse-border-hover); }
+}
+
+.fse-pattern-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.fse-pattern-footer {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+  border-top: 1px solid $fse-border;
+
+  .fse-pattern-insert { flex: 1; }
+  .btn.fse-dirty { border-color: $fse-accent; color: var(--fse-text); }
+}
+
+.fse-patterns .btn-outline-secondary {
+  --bs-btn-color: var(--fse-text-soft);
+  --bs-btn-border-color: var(--fse-control-border);
+  --bs-btn-hover-bg: var(--fse-hover);
+  --bs-btn-hover-color: var(--fse-text);
+  --bs-btn-hover-border-color: var(--fse-border-hover);
+}
+
+// ---------------------------------------------------------------- settings
+.fse-settings {
+  --bs-offcanvas-width: 380px;
+  --bs-offcanvas-bg: var(--fse-bg);
+  border-left: 1px solid $fse-border-strong !important;
+  font-size: 0.85rem;
+
+  .form-control,
+  .form-select {
+    background-color: var(--fse-bg);
+    border-color: $fse-border-strong;
+  }
+
+  h6 { color: var(--fse-text-soft); }
+}
+
+.fse-intiface-logo { filter: var(--fse-logo-filter); }
+
+.device-card {
+  background: var(--fse-raised);
+}
+
+.fse-feature-label {
+  width: 7.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fse-range-num { width: 4.5rem; }
+
+// outline-secondary is near-invisible on pure black; lift it a bit everywhere in the editor
+.fse-filebrowser,
+.fse-settings,
+.fse-metadata,
+.fse-dialog {
+  .btn-outline-secondary {
+    --bs-btn-color: var(--fse-text-soft);
+    --bs-btn-border-color: var(--fse-control-border);
+    --bs-btn-hover-bg: var(--fse-hover);
+    --bs-btn-hover-color: var(--fse-text);
+    --bs-btn-hover-border-color: var(--fse-border-hover);
+  }
+
+  .form-check-input {
+    border-color: var(--fse-border-hover);
+    background-color: var(--fse-bg);
+
+    &:checked {
+      background-color: var(--fse-accent);
+      border-color: var(--fse-accent);
+    }
+  }
+}

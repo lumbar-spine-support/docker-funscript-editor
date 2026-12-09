@@ -1,0 +1,132 @@
+// ============================================================================
+// Bootstrap bridge
+// ============================================================================
+// Bootstrap is compiled once with the OLED values; Sass bakes $primary & co.
+// into some component rules. This file, emitted after Bootstrap, points those
+// values and the root variables at the `--fse-*` theme tokens (_theme.scss), so
+// a theme is a palette only. Each rule repeats only properties Bootstrap set in
+// the same selector.
+// ============================================================================
+
+// (0,2,0): beats both `:root,[data-bs-theme=light]` and `[data-bs-theme=dark]`
+:root[data-bs-theme],
+:root {
+  --bs-body-bg: var(--fse-bg);
+  --bs-body-bg-rgb: var(--fse-bg-rgb);
+  --bs-body-color: var(--fse-text);
+  --bs-body-color-rgb: var(--fse-text-rgb);
+  --bs-emphasis-color: var(--fse-text);
+  --bs-emphasis-color-rgb: var(--fse-text-rgb);
+  --bs-secondary-color: var(--fse-secondary-color);
+  --bs-tertiary-color: var(--fse-tertiary-color);
+  --bs-secondary-bg: var(--fse-secondary-bg);
+  --bs-secondary-bg-rgb: var(--fse-secondary-bg-rgb);
+  --bs-tertiary-bg: var(--fse-raised);
+  --bs-tertiary-bg-rgb: var(--fse-raised-rgb);
+  --bs-border-color: var(--fse-border-strong);
+  --bs-primary: var(--fse-accent);
+  --bs-primary-rgb: var(--fse-accent-rgb);
+  --bs-secondary: var(--fse-secondary);
+  --bs-secondary-rgb: var(--fse-secondary-rgb);
+  --bs-link-color: var(--fse-accent);
+  --bs-link-color-rgb: var(--fse-accent-rgb);
+  --bs-link-hover-color: var(--fse-link-hover);
+  --bs-link-hover-color-rgb: var(--fse-accent-rgb);
+  --bs-focus-ring-color: rgba(var(--fse-accent-rgb), 0.25);
+}
+
+// Buttons ---------------------------------------------------------------------
+
+.btn-primary {
+  --bs-btn-color: var(--fse-accent-on);
+  --bs-btn-bg: var(--fse-accent);
+  --bs-btn-border-color: var(--fse-accent);
+  --bs-btn-hover-color: var(--fse-accent-on);
+  --bs-btn-hover-bg: var(--fse-accent-hover);
+  --bs-btn-hover-border-color: var(--fse-accent-hover);
+  --bs-btn-focus-shadow-rgb: var(--fse-accent-rgb);
+  --bs-btn-active-color: var(--fse-accent-on);
+  --bs-btn-active-bg: var(--fse-accent-hover);
+  --bs-btn-active-border-color: var(--fse-accent-hover);
+  --bs-btn-disabled-color: var(--fse-accent-on);
+  --bs-btn-disabled-bg: var(--fse-accent);
+  --bs-btn-disabled-border-color: var(--fse-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--fse-accent);
+  --bs-btn-border-color: var(--fse-accent);
+  --bs-btn-hover-color: var(--fse-accent-on);
+  --bs-btn-hover-bg: var(--fse-accent);
+  --bs-btn-hover-border-color: var(--fse-accent);
+  --bs-btn-focus-shadow-rgb: var(--fse-accent-rgb);
+  --bs-btn-active-color: var(--fse-accent-on);
+  --bs-btn-active-bg: var(--fse-accent);
+  --bs-btn-active-border-color: var(--fse-accent);
+  --bs-btn-disabled-color: var(--fse-accent);
+  --bs-btn-disabled-border-color: var(--fse-accent);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--fse-secondary);
+  --bs-btn-border-color: var(--fse-secondary);
+  --bs-btn-hover-bg: var(--fse-secondary);
+  --bs-btn-hover-border-color: var(--fse-secondary);
+  --bs-btn-focus-shadow-rgb: var(--fse-secondary-rgb);
+  --bs-btn-active-bg: var(--fse-secondary);
+  --bs-btn-active-border-color: var(--fse-secondary);
+  --bs-btn-disabled-color: var(--fse-secondary);
+  --bs-btn-disabled-border-color: var(--fse-secondary);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-color: var(--fse-accent-on);
+  --bs-nav-pills-link-active-bg: var(--fse-accent);
+}
+
+// Forms -----------------------------------------------------------------------
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--fse-accent-focus-border);
+  box-shadow: 0 0 0 0.25rem rgba(var(--fse-accent-rgb), 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--fse-accent);
+  border-color: var(--fse-accent);
+
+  &[type='checkbox'] { --bs-form-check-bg-image: var(--fse-check-icon); }
+  &[type='radio'] { --bs-form-check-bg-image: var(--fse-radio-icon); }
+}
+
+.form-check-input[type='checkbox']:indeterminate {
+  background-color: var(--fse-accent);
+  border-color: var(--fse-accent);
+  --bs-form-check-bg-image: var(--fse-indeterminate-icon);
+}
+
+.form-switch .form-check-input:checked {
+  --bs-form-switch-bg: var(--fse-switch-knob-checked);
+}
+
+.form-range {
+  &:focus::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--fse-bg), 0 0 0 0.25rem rgba(var(--fse-accent-rgb), 0.25); }
+  &:focus::-moz-range-thumb { box-shadow: 0 0 0 1px var(--fse-bg), 0 0 0 0.25rem rgba(var(--fse-accent-rgb), 0.25); }
+  &::-webkit-slider-thumb,
+  &::-webkit-slider-thumb:active { background-color: var(--fse-accent); }
+  &::-moz-range-thumb,
+  &::-moz-range-thumb:active { background-color: var(--fse-accent); }
+}
+
+.nav-link:focus-visible {
+  box-shadow: 0 0 0 0.25rem rgba(var(--fse-accent-rgb), 0.25);
+}
+
+// Menus -----------------------------------------------------------------------
+
+.dropdown-menu {
+  --bs-dropdown-link-active-color: var(--fse-accent-on);
+  --bs-dropdown-link-active-bg: var(--fse-accent);
+}

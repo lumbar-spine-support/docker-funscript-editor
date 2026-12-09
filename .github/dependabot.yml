@@ -1,0 +1,50 @@
+# Dependency update PRs. Commit prefixes follow Conventional Commits so release-please
+# picks them up: runtime updates are `fix(deps)` (a new image gets released), tooling and
+# CI updates are `chore` (no release on their own).
+version: 2
+updates:
+  # npm workspaces: one root lockfile covers packages/* and apps/*
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: fix(deps)
+      prefix-development: chore(deps-dev)
+    groups:
+      # minor/patch bumps in one PR per week; majors get their own PRs
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  # base images of the runtime image (stays on Node 22, see engines / CLAUDE.md)
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: fix(docker)
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore(devcontainer)

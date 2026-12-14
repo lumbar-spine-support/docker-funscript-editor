@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/lumbar-spine-support/docker-funscript-editor/compare/v0.1.0...v0.1.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-minor-patch group with 4 updates ([14bfa1b](https://github.com/lumbar-spine-support/docker-funscript-editor/commit/14bfa1b313405804e1fe60a052b6092cc780aa25))
+
 ## 0.1.0 (2026-12-09)
 
 

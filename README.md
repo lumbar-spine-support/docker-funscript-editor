@@ -2,22 +2,7 @@
 
 Self-hosted, web-based multi-track **funscript editor**. Point it at a media folder on your NAS, open a video or audio file and edit all of its funscripts side by side above the audio waveform — with live testing on your toys through **Intiface Central**.
 
-- One shared timeline: waveform, chapters and any number of funscript tracks, one playhead (drag the waveform row's bottom edge to resize it, double-click to reset)
-- Waveform of the audio mix; for stereo media the legend in the waveform row's label adds the left (blue) and right (red) channel as separate lanes
-- Files are attributed by name: `movie.mp4` ↔ `movie.funscript`, `movie.roll.funscript`, `movie.vibrator.cock.funscript`, … — no project files, everything lives in the funscripts
-- File browser with folders, or flattened to list all media in sub-folders; optional details view with cover thumbnail, title, artist, media type and duration (read with ffmpeg and cached)
-- The open file is kept in the URL (`#f=<id>`, a hash of its path): a page reload reopens it with the same zoom, scroll position and playhead, and switching between files restores each file's view. Views are remembered per browser (localStorage) and forgotten once the file is moved or deleted
-- Unsaved work is snapshotted in the browser (IndexedDB) a moment after each edit: if the tab is closed or crashes before saving, opening the file again offers to restore it
-- Insert / box-select / drag points with grid snapping (KiCad-style X grid, Y grid 1/5/10/25), undo/redo
-- Pattern tile: insert sine/cosine, rectangle, sawtooth or saved custom patterns at the selected point (<kbd>Ctrl+Shift+V</kbd> or right-click), repeated N times; while the inserted points stay selected, changing the settings re-shapes them live. Save any selection as a custom pattern (shared via the server, `CACHE_DIR/patterns.json`)
-- PCHIP "clean" of a selection that keeps slopes consistent with neighbouring sections
-- Chapters stored in `metadata.chapters` (OFS format) of every funscript
-- Metadata editor, velocity colouring, area fill, follow-playback
-- Video via Video.js 10 in a dockable tile; all panels can be docked, tabbed or hidden
-- Jellyfin trickplay thumbnails (`<video>.trickplay/` saved next to the media) above the waveform, clickable to seek; set the interval in Settings if it differs from Jellyfin's 10 s
-- VR180 video (detected from the file name like HAPPY: `_180_LR` / `_180_SBS` / `_180_3DH` / `VR180` side-by-side, `_180_TB` / `_180_OU` / `_180_3DV` top-bottom) is shown as a flat view of the left eye: drag to look around, mouse wheel to zoom. Trickplay thumbnails of VR180 video get the same projection
-- Assign each feature of each Intiface device to a track and test while playing
-- Themes: OLED black (default) or Light, switchable in Settings; desktop first
+<img width="2560" height="1273" alt="Preview" src="https://github.com/user-attachments/assets/f64ccdd9-3d87-4ff0-a643-eeae74b09457" />
 
 ## Run with Docker
 
@@ -45,9 +30,9 @@ Open <http://localhost:8080>. For Intiface Central running on another machine, e
 
 **Permissions:** the server needs write access to `/media` (saving funscripts) and `/cache` (waveforms). On **Unraid**, shares belong to `nobody:users`, so set `PUID=99` and `PGID=100`. The container starts as root only to fix `/cache` ownership and then drops to `PUID:PGID`; `/media` is never chowned. Alternatively run with `--user <uid>:<gid>` (then `/cache` must already be writable for that user).
 
-## Keyboard
+## Keyboard Shortcuts
 
-Press <kbd>?</kbd> (or the keyboard icon) in the app for the full list. Highlights: <kbd>Space</kbd>/<kbd>K</kbd> play/pause, <kbd>J</kbd>/<kbd>L</kbd> jump back/forward (distance set in Settings), <kbd>Home</kbd>/<kbd>End</kbd> go to start/end, <kbd>Shift+Home</kbd>/<kbd>Shift+End</kbd> previous/next chapter, <kbd>PgUp</kbd>/<kbd>PgDn</kbd> Y grid (with <kbd>Shift</kbd>: X grid), <kbd>Ctrl+S</kbd> save, <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> undo/redo, <kbd>Del</kbd> delete points, <kbd>Ctrl+Click</kbd> remove a point from the selection (<kbd>Ctrl</kbd>+drag: a box), <kbd>↑</kbd>/<kbd>↓</kbd> select previous/next funscript (the first click into a funscript only selects it), <kbd>0</kbd>–<kbd>9</kbd> insert a point at the playhead at 0–90 % (<kbd>Shift</kbd>: 100 %), <kbd>Ctrl+C</kbd>/<kbd>Ctrl+V</kbd> copy/paste (repeat paste to loop a pattern), <kbd>Ctrl+Shift+V</kbd> insert pattern, <kbd>Shift+J</kbd>/<kbd>Shift+L</kbd> slower/faster playback, <kbd>Ctrl+O</kbd> file browser, <kbd>Ctrl+Alt+N</kbd> new funscript, <kbd>Ctrl+Alt+D</kbd> copy funscript, <kbd>Ctrl+L</kbd> lock editing (clicks only seek), <kbd>Ctrl+Shift+F</kbd> fill between two selected points on the X grid, <kbd>C</kbd> clean, <kbd>I</kbd> invert, <kbd>S</kbd> snap, <kbd>A</kbd> time alignment while dragging (to the point's original time or to points of other funscripts), <kbd>F</kbd> follow, <kbd>Ctrl+Wheel</kbd> zoom.
+Press <kbd>?</kbd> (or the keyboard icon) in the app for the full list.
 
 ## Architecture
 
@@ -61,8 +46,6 @@ packages/
   server/          Fastify: browse, Range media streaming, ffmpeg peaks, atomic funscript writes
 apps/web/          standalone shell: dockview layout + HTTP FileProvider
 ```
-
-The UI is intentionally thin: every edit is a call into `FunscriptProject` from `funscript-core`. `editor-ui` depends only on an injected `FileProvider`, so a host such as [HAPPY](https://github.com/lumbar-spine-support/jellyfin-haptic-player) can embed the editor with its own storage backend.
 
 ## Development
 
@@ -87,8 +70,6 @@ Test fixtures (`test/fixtures/media`) are stored in **Git LFS**: install `git-lf
 - **Server (tsx)** / **Browser (Chrome)**: the two halves on their own.
 - **Tests (all)** / **Tests (current file)**: node:test under the debugger.
 - **Attach to Docker container (:9229)**: run the image with `-p 127.0.0.1:9229:9229` and the command `node --inspect=0.0.0.0:9229 dist/server.js`.
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/); release-please opens a release PR on `main`, and merging it publishes a multi-arch image to `ghcr.io`.
 
 ## License
 

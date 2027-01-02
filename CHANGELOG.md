@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.2](https://github.com/lumbar-spine-support/docker-funscript-editor/compare/v0.1.1...v0.1.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** bump @fastify/compress ([4066229](https://github.com/lumbar-spine-support/docker-funscript-editor/commit/40662291fec7ca26d70d5e180b4697ee2590e7dd))
+* **deps:** bump minimatch from 11.0.12 to 11.0.33 ([f74ceca](https://github.com/lumbar-spine-support/docker-funscript-editor/commit/f74ceca0a0dc22ca663960cd9102bb9acc02a711))
+* **deps:** bump the npm-minor-patch group with 5 updates ([7a5c6eb](https://github.com/lumbar-spine-support/docker-funscript-editor/commit/7a5c6ebab00f13ec605e07f48bc4f59b3878cc1f))
+
 ## [0.1.1](https://github.com/lumbar-spine-support/docker-funscript-editor/compare/v0.1.0...v0.1.1) (2026-12-14)
 
 
